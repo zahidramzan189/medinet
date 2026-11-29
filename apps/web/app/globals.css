@@ -1,0 +1,152 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html { @apply bg-ice-50 text-navy-900 antialiased; text-rendering: optimizeLegibility; }
+  body { @apply min-h-screen font-sans text-[15px] leading-relaxed; font-feature-settings: "cv11", "ss01", "tnum" 0; }
+  h1, h2, h3, h4 { @apply font-display; letter-spacing: -0.018em; font-weight: 650; }
+  h1 { letter-spacing: -0.028em; }
+  ::selection { background: #ddf1e8; color: #0e1a2b; }
+  :focus-visible { @apply outline-none ring-2 ring-electric ring-offset-2; }
+  input, select, textarea { font: inherit; }
+}
+
+@layer components {
+  .card { @apply rounded-2xl border border-slate-200/80 bg-white shadow-card; }
+  .glass { @apply border border-slate-200/80 bg-white/90 shadow-lift backdrop-blur-md; }
+  .glass-dark { @apply border border-white/10 bg-white/[0.05] backdrop-blur-md; }
+  .text-gradient { @apply text-electric; }
+  .btn-primary {
+    @apply inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-b from-[#16b37b] to-electric px-5 py-2.5 font-semibold text-white shadow-sm transition
+           hover:brightness-110 active:translate-y-px disabled:pointer-events-none disabled:opacity-60;
+  }
+  .table-base { @apply w-full text-sm; }
+  .table-base th { @apply border-b border-slate-200 bg-slate-50 px-4 py-2.5 text-left text-xs font-semibold text-slate-500; }
+  .table-base td { @apply border-t border-slate-100 px-4 py-3 align-middle; }
+  .table-base tr:hover td { @apply bg-slate-50/70; }
+  .num { font-variant-numeric: tabular-nums; }
+}
+
+/* ---------- 3D pharmacy cross (hero + auth) ---------- */
+@keyframes cross-spin { from { transform: rotateX(-12deg) rotateY(0deg); } to { transform: rotateX(-12deg) rotateY(360deg); } }
+.cross3d-stage { perspective: 1100px; }
+.cross3d { position: relative; width: var(--s, 220px); height: var(--s, 220px); transform-style: preserve-3d; }
+.cross3d.spinning { animation: cross-spin 20s linear infinite; }
+.cross3d .slice {
+  position: absolute; inset: 0; transform-style: preserve-3d;
+  clip-path: polygon(33.3% 0, 66.6% 0, 66.6% 33.3%, 100% 33.3%, 100% 66.6%, 66.6% 66.6%, 66.6% 100%, 33.3% 100%, 33.3% 66.6%, 0 66.6%, 0 33.3%, 33.3% 33.3%);
+  background: #0b6f4c;
+}
+.cross3d .slice.face {
+  background:
+    radial-gradient(circle at 50% 50%, rgba(255,255,255,.35) 0 1.5px, transparent 2px) 0 0 / 9px 9px,
+    linear-gradient(160deg, #46e0a4 0%, #14a56f 45%, #0b7a53 100%);
+  box-shadow: inset 0 0 30px rgba(255,255,255,.25);
+}
+.cross3d .slice.back { background: linear-gradient(160deg, #0f8a5f, #075238); }
+.cross3d-glow { position: absolute; inset: 12%; border-radius: 50%; background: radial-gradient(circle, rgba(70,224,164,.45), transparent 65%); filter: blur(28px); transform: translateZ(-60px); }
+.cross3d-shadow { position: absolute; left: 18%; right: 18%; bottom: -18%; height: 14%; border-radius: 50%; background: radial-gradient(closest-side, rgba(0,0,0,.45), transparent); filter: blur(6px); }
+
+.tilt { transform-style: preserve-3d; transition: transform .25s cubic-bezier(.2,.7,.2,1); will-change: transform; }
+
+.leaflet-container { @apply rounded-2xl; font: inherit; }
+.leaflet-div-icon { background: transparent; border: 0; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+}
+
+/* =====================================================================
+   MediNet FX layer — premium motion & light. Everything below is pure CSS,
+   GPU-composited, and disabled by prefers-reduced-motion (rule above).
+   ===================================================================== */
+@property --beam-angle { syntax: "<angle>"; initial-value: 0deg; inherits: false; }
+
+@keyframes aurora-a { 0%,100% { transform: translate(-10%, -10%) scale(1); } 50% { transform: translate(15%, 10%) scale(1.25); } }
+@keyframes aurora-b { 0%,100% { transform: translate(20%, 5%) scale(1.1); } 50% { transform: translate(-15%, -12%) scale(.9); } }
+@keyframes aurora-c { 0%,100% { transform: translate(0, 20%) scale(.9); } 50% { transform: translate(10%, -5%) scale(1.2); } }
+@keyframes beam-spin { to { --beam-angle: 360deg; } }
+@keyframes shine { from { transform: translateX(-120%) skewX(-20deg); } to { transform: translateX(220%) skewX(-20deg); } }
+@keyframes marquee { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+@keyframes word-in { from { opacity: 0; transform: translateY(0.45em) rotateX(-40deg); filter: blur(8px); } to { opacity: 1; transform: none; filter: blur(0); } }
+@keyframes ping-soft { 0% { transform: scale(1); opacity: .7; } 80%,100% { transform: scale(2.6); opacity: 0; } }
+@keyframes draw { to { stroke-dashoffset: 0; } }
+@keyframes float-y { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
+@keyframes shimmer-bg { from { background-position: -200% 0; } to { background-position: 200% 0; } }
+@keyframes bar-grow { from { transform: scaleY(.15); } to { transform: scaleY(1); } }
+@keyframes caret { 50% { opacity: 0; } }
+
+/* Aurora light on every dark hero surface in the app */
+.bg-hero-navy { position: relative; isolation: isolate; }
+.bg-hero-navy::before {
+  content: ""; position: absolute; inset: -20%; z-index: -1; pointer-events: none;
+  background:
+    radial-gradient(38% 42% at 20% 30%, rgba(19,160,110,.32), transparent 70%),
+    radial-gradient(30% 36% at 80% 20%, rgba(56,189,248,.20), transparent 70%),
+    radial-gradient(34% 40% at 60% 85%, rgba(91,214,164,.18), transparent 70%);
+  filter: blur(30px); animation: aurora-a 22s ease-in-out infinite;
+}
+.bg-hero-navy::after {
+  content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; opacity: .14; mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+.aurora { position: absolute; inset: 0; overflow: hidden; pointer-events: none; z-index: 0; }
+.aurora > span { position: absolute; width: 60vmax; height: 60vmax; border-radius: 50%; filter: blur(90px); opacity: .55; mix-blend-mode: screen; }
+.aurora > span:nth-child(1) { left: -15%; top: -25%; background: radial-gradient(circle, #13a06e 0%, transparent 65%); animation: aurora-a 24s ease-in-out infinite; }
+.aurora > span:nth-child(2) { right: -20%; top: -10%; background: radial-gradient(circle, #0ea5e9 0%, transparent 65%); opacity: .35; animation: aurora-b 28s ease-in-out infinite; }
+.aurora > span:nth-child(3) { left: 25%; bottom: -40%; background: radial-gradient(circle, #5bd6a4 0%, transparent 60%); opacity: .3; animation: aurora-c 32s ease-in-out infinite; }
+
+.grid-fade {
+  background-image: linear-gradient(rgba(255,255,255,.06) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.06) 1px, transparent 1px);
+  background-size: 64px 64px; mask-image: radial-gradient(ellipse 70% 60% at 50% 30%, #000 30%, transparent 75%);
+}
+.dot-bg { background-image: radial-gradient(rgba(14,26,43,.09) 1px, transparent 1px); background-size: 22px 22px; }
+
+/* Cursor spotlight + gradient hairline border (set --mx/--my from JS) */
+.spotlight { position: relative; isolation: isolate; }
+.spotlight::before {
+  content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; z-index: 1; opacity: 0; transition: opacity .3s;
+  background: radial-gradient(420px circle at var(--mx, 50%) var(--my, 50%), rgba(19,160,110,.14), transparent 45%);
+}
+.spotlight::after {
+  content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; z-index: 2; padding: 1px; opacity: 0; transition: opacity .3s;
+  background: radial-gradient(300px circle at var(--mx, 50%) var(--my, 50%), rgba(91,214,164,.9), transparent 45%);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude;
+}
+.spotlight:hover::before, .spotlight:hover::after { opacity: 1; }
+.spotlight-dark::before { background: radial-gradient(500px circle at var(--mx, 50%) var(--my, 50%), rgba(91,214,164,.12), transparent 45%); }
+
+/* Rotating light beam around a border */
+.beam { position: relative; isolation: isolate; }
+.beam::before {
+  content: ""; position: absolute; inset: -1px; border-radius: inherit; padding: 1.5px; z-index: -1;
+  background: conic-gradient(from var(--beam-angle), transparent 0 60%, #5bd6a4 75%, #38bdf8 85%, transparent 95%);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude;
+  animation: beam-spin 5s linear infinite;
+}
+
+/* Premium buttons */
+.btn-shine { position: relative; overflow: hidden; isolation: isolate; }
+.btn-shine::after {
+  content: ""; position: absolute; top: 0; bottom: 0; left: 0; width: 40%; z-index: 1; pointer-events: none;
+  background: linear-gradient(90deg, transparent, rgba(255,255,255,.35), transparent); transform: translateX(-120%) skewX(-20deg);
+}
+.btn-shine:hover::after { animation: shine .9s ease; }
+.btn-glow { box-shadow: 0 0 0 1px rgba(91,214,164,.35), 0 10px 30px -8px rgba(19,160,110,.65), inset 0 1px 0 rgba(255,255,255,.25); }
+
+.marquee { mask-image: linear-gradient(90deg, transparent, #000 10%, #000 90%, transparent); }
+.marquee > div { animation: marquee 40s linear infinite; width: max-content; }
+.marquee:hover > div { animation-play-state: paused; }
+
+.word-reveal > span { display: inline-block; animation: word-in .8s cubic-bezier(.2,.7,.2,1) both; transform-origin: 50% 100%; }
+.ping-soft { animation: ping-soft 2.2s cubic-bezier(0,0,.2,1) infinite; }
+.float-y { animation: float-y 6s ease-in-out infinite; }
+.caret::after { content: ""; display: inline-block; width: 2px; height: 1.05em; margin-left: 2px; vertical-align: -0.15em; background: currentColor; animation: caret 1s steps(1) infinite; }
+.skeleton-shimmer { background: linear-gradient(90deg, rgba(14,26,43,.05) 25%, rgba(14,26,43,.1) 50%, rgba(14,26,43,.05) 75%); background-size: 200% 100%; animation: shimmer-bg 1.6s linear infinite; }
+.text-aurora .word-reveal > span, .text-aurora:not(:has(.word-reveal)) { background: linear-gradient(100deg, #fff 0%, #c9f5e2 35%, #5bd6a4 55%, #7dd3fc 80%, #fff 100%); background-size: 200% auto; -webkit-background-clip: text; background-clip: text; color: transparent; animation: word-in .8s cubic-bezier(.2,.7,.2,1) both, shimmer-bg 9s linear infinite; }
+
+/* Upgrade every card in the app: hover lift of the border, crisp ring */
+.card { transition: border-color .2s, box-shadow .2s; }
+.card:hover { border-color: rgba(14,138,95,.22); }
