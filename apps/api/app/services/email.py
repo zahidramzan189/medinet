@@ -1,18 +1,21 @@
 """Email delivery.
 
-* SMTP is used when SMTP_HOST is set (Gmail, Outlook, Brevo, Mailtrap, …). Port 465 uses implicit
+* Brevo HTTP API is used when BREVO_API_KEY is set. It sends over HTTPS (port 443), so it works on
+  hosts that block SMTP ports, such as Render's free plan.
+* Otherwise SMTP is used when SMTP_HOST is set (Gmail, Outlook, Mailtrap, ...). Port 465 uses implicit
   SSL, any other port uses STARTTLS (set SMTP_SECURITY=none for a plain local relay such as MailHog).
 * Emails are sent **inline** by default so the API can tell the user the truth ("sent" vs "failed").
   The old behaviour queued them on Celery, which silently dropped every email when no worker was
   running — the UI said "sent" but nothing ever left the server. Set EMAIL_DELIVERY=celery only
   when a worker is actually running.
-* Without SMTP in development, the message is logged and the caller gets the link back so it can be
-  shown on screen (never in production).
+* Without any email service in development, the message is logged and the caller gets the link back
+  so it can be shown on screen (never in production).
 """
 from __future__ import annotations
 
 import html
 import logging
+import os
 import smtplib
 import ssl
 import threading
@@ -20,9 +23,18 @@ from dataclasses import dataclass
 from email.message import EmailMessage
 from email.utils import formataddr, make_msgid, parseaddr
 
+import httpx
+
 from app.core.config import settings
 
 log = logging.getLogger("medinet.email")
+
+BREVO_URL = "https://api.brevo.com/v3/smtp/email"
+
+
+def _brevo_key() -> str | None:
+    key = (os.getenv("BREVO_API_KEY") or "").strip()
+    return key or None
 
 
 @dataclass
@@ -41,7 +53,7 @@ class EmailResult:
 
 
 def is_configured() -> bool:
-    return bool(settings.SMTP_HOST and settings.SMTP_HOST.strip())
+    return bool(_brevo_key() or (settings.SMTP_HOST and settings.SMTP_HOST.strip()))
 
 
 def _from_header() -> str:
@@ -67,6 +79,41 @@ def _html(subject: str, body: str, action: tuple[str, str] | None) -> str:
 <tr><td style="padding:28px"><h1 style="font-size:20px;margin:0 0 16px">{html.escape(subject)}</h1>{paras}{button}</td></tr>
 <tr><td style="padding:16px 28px;background:#f8fafc;font-size:12px;color:#94a3b8">You received this because of activity on your MediNet account. If this wasn't you, ignore this email.</td></tr>
 </table></td></tr></table></body></html>"""
+
+
+def _brevo_send(to: str, subject: str, text_body: str, html_body: str) -> EmailResult:
+    """Send through Brevo's HTTPS API. Returns the real outcome."""
+    name, addr = parseaddr(settings.SMTP_FROM or "")
+    if not addr or addr.endswith((".local", "example.com")):
+        log.error("SMTP_FROM must be a sender verified in Brevo, got %r", settings.SMTP_FROM)
+        return EmailResult(False, "Email sender is not set up. Please contact support.")
+    payload: dict = {
+        "sender": {"name": name or "MediNet", "email": addr},
+        "to": [{"email": to}],
+        "subject": subject,
+        "htmlContent": html_body,
+        "textContent": text_body,
+    }
+    support = (settings.SUPPORT_EMAIL or "").strip()
+    if support and "@" in support and not support.endswith((".local", "example.com")):
+        payload["replyTo"] = {"email": support}
+    try:
+        r = httpx.post(
+            BREVO_URL,
+            json=payload,
+            headers={"api-key": _brevo_key() or "", "accept": "application/json", "content-type": "application/json"},
+            timeout=settings.SMTP_TIMEOUT,
+        )
+    except Exception:  # noqa: BLE001
+        log.exception("Could not reach Brevo to send email to %s", to)
+        return EmailResult(False, "Could not reach the email service. Please try again later.")
+    if r.status_code in (200, 201, 202):
+        log.info("Email sent via Brevo to %s: %s", to, subject)
+        return EmailResult(True)
+    log.error("Brevo rejected email to %s (HTTP %s): %s", to, r.status_code, r.text[:500])
+    if r.status_code == 401:
+        return EmailResult(False, "The email service rejected the API key. Check BREVO_API_KEY.")
+    return EmailResult(False, "The email could not be sent because of an email service error.")
 
 
 def _smtp_send(msg: EmailMessage) -> None:
@@ -108,10 +155,14 @@ def send_email(to: str, subject: str, body: str, action: tuple[str, str] | None 
     text_body = body + (f"\n\n{action[0]}: {action[1]}" if action else "")
     if not is_configured():
         if settings.is_production:
-            log.error("SMTP not configured — email to %s not sent: %s", to, subject)
+            log.error("Email not configured — email to %s not sent: %s", to, subject)
             return EmailResult(False, "Email service is not configured. Please contact support.")
-        log.warning("\n%s\n[DEV EMAIL — SMTP not configured]\nTo: %s\nSubject: %s\n\n%s\n%s", "=" * 70, to, subject, text_body, "=" * 70)
-        return EmailResult(False, "Email service is not configured (SMTP_HOST is empty).", action[1] if action else None)
+        log.warning("\n%s\n[DEV EMAIL — email not configured]\nTo: %s\nSubject: %s\n\n%s\n%s", "=" * 70, to, subject, text_body, "=" * 70)
+        return EmailResult(False, "Email service is not configured (BREVO_API_KEY / SMTP_HOST is empty).", action[1] if action else None)
+
+    # Brevo HTTP API first — works on Render free plan where SMTP ports are blocked.
+    if _brevo_key():
+        return _brevo_send(to, subject, text_body, _html(subject, body, action))
 
     msg = EmailMessage()
     msg["From"], msg["To"], msg["Subject"] = _from_header(), to, subject
