@@ -21,6 +21,12 @@ from app.api.v1 import (
     users,
 )
 from app.core.config import DEV_ORIGIN_RE, settings
+
+# Production frontend on Render — always allowed
+PROD_FRONTEND = "https://medinet-1-dy96.onrender.com"
+if PROD_FRONTEND not in settings.CORS_ORIGINS:
+    settings.CORS_ORIGINS.append(PROD_FRONTEND)
+
 from app.core.database import engine
 from app.middleware.security import (
     CSRFOriginMiddleware,
