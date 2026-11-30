@@ -1,4 +1,5 @@
 """Registration, login (with lockout + rate limit), refresh-token rotation, email verification, password reset."""
+import logging
 import uuid
 from datetime import UTC, datetime, timedelta
 
@@ -30,6 +31,8 @@ from app.schemas.auth import RegisterCustomer, RegisterPharmacy
 from app.services.audit import audit
 from app.services.email import EmailResult, send_email
 from app.services.notifications import notify_role
+
+log = logging.getLogger("medinet.auth")
 
 # Precomputed hash so unknown-email logins take the same time as wrong-password logins.
 _DUMMY_HASH = hash_password("timing-equaliser-Not-A-Real-Password-1")
@@ -228,17 +231,28 @@ def verify_email(db: Session, raw: str) -> User:
 
 
 def request_password_reset(db: Session, email: str) -> None:
-    """Always succeeds from the caller's perspective (no account enumeration)."""
-    if rate_limit.is_limited(f"rl:reset:{email.lower()}", 3, 3600):
+    """Always succeeds from the caller's perspective (no account enumeration).
+    Every early exit is logged so a missing email can be traced in the server logs."""
+    email = email.strip().lower()
+    if rate_limit.is_limited(f"rl:reset:{email}", 5, 3600):
+        log.warning("Password reset NOT sent to %s: rate limit (5 per hour) reached", email)
         return
-    user = db.scalar(select(User).where(User.email == email.lower(), User.deleted_at.is_(None)))
+    user = db.scalar(select(User).where(User.email == email, User.deleted_at.is_(None)))
     if user is None:
+        log.warning("Password reset NOT sent to %s: no active account with this email", email)
         return
     raw = issue_one_time_token(db, user, "reset_password", 1)
     db.commit()
-    send_email(user.email, "Reset your MediNet password",
-               f"Hello {user.full_name},\n\nWe received a request to reset your password. This link expires in 1 hour.\n\nIf you didn't request it, you can ignore this email.",
-               ("Reset password", f"{settings.FRONTEND_URL.rstrip('/')}/reset-password?token={raw}"))
+    link = f"{settings.FRONTEND_URL.rstrip('/')}/reset-password?token={raw}"
+    res = send_email(user.email, "Reset your MediNet password",
+                     f"Hello {user.full_name},\n\nWe received a request to reset your password. This link expires in 1 hour.\n\nIf you didn't request it, you can ignore this email.",
+                     ("Reset password", link))
+    if res.sent:
+        log.info("Password reset email accepted by the email service for %s", email)
+    else:
+        log.error("Password reset email FAILED for %s: %s", email, res.error)
+        if res.dev_link:
+            log.warning("DEV reset link for %s: %s", email, res.dev_link)
 
 
 def reset_password(db: Session, raw: str, new_password: str) -> None:
