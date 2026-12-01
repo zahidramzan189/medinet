@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { AnimatePresence, motion } from "framer-motion";
@@ -54,6 +55,7 @@ function ResultCard({ c, onGo }: { c: CardT; onGo: () => void }) {
 export function ChatWidget() {
   const path = usePathname();
   const { user } = useAuth();
+  const [mounted, setMounted] = useState(false);
   const [open, setOpen] = useState(false);
   const [busy, setBusy] = useState(false);
   const [input, setInput] = useState("");
@@ -62,13 +64,17 @@ export function ChatWidget() {
   const inputRef = useRef<HTMLInputElement>(null);
   const lastText = useRef("");
 
+  useEffect(() => { setMounted(true); }, []);
   useEffect(() => { end.current?.scrollIntoView({ behavior: "smooth", block: "end" }); }, [msgs, busy]);
   useEffect(() => { if (open) setTimeout(() => inputRef.current?.focus(), 150); }, [open]);
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") setOpen(false); };
     window.addEventListener("keydown", onKey); return () => window.removeEventListener("keydown", onKey);
   }, []);
+  // close the panel when the user navigates to another page
+  useEffect(() => { setOpen(false); }, [path]);
 
+  if (!mounted) return null;
   if (HIDE_ON.some((p) => path?.startsWith(p))) return null;
 
   async function send(raw: string, retry = false) {
@@ -94,17 +100,25 @@ export function ChatWidget() {
   }
 
   const last = msgs[msgs.length - 1];
-  return (
+
+  return createPortal(
     <>
-      <button onClick={() => setOpen(!open)} aria-label={open ? "Close assistant" : "Open MediNet assistant"} aria-expanded={open}
-        className="beam fixed bottom-5 right-5 z-40 flex h-12 items-center gap-2 rounded-full bg-[#07111d] pl-4 pr-5 text-sm font-semibold text-white shadow-[0_12px_40px_-10px_rgba(19,160,110,.75)] transition hover:scale-[1.03]">
-        {open ? <X className="h-5 w-5" /> : <MessageSquare className="h-5 w-5 text-cyan-glow" />}<span className="hidden sm:inline">{open ? "Close" : "Ask MediNet"}</span>
-      </button>
+      {/* Fixed wrapper keeps the button in the bottom-right corner on every scroll position */}
+      <div
+        className="fixed right-5 z-[70]"
+        style={{ position: "fixed", right: "1.25rem", bottom: "max(1.25rem, env(safe-area-inset-bottom))" }}
+      >
+        <button onClick={() => setOpen(!open)} aria-label={open ? "Close assistant" : "Open MediNet assistant"} aria-expanded={open}
+          className="beam relative flex h-12 items-center gap-2 rounded-full bg-[#07111d] pl-4 pr-5 text-sm font-semibold text-white shadow-[0_12px_40px_-10px_rgba(19,160,110,.75)] transition hover:scale-[1.03]">
+          {open ? <X className="h-5 w-5" /> : <MessageSquare className="h-5 w-5 text-cyan-glow" />}<span className="hidden sm:inline">{open ? "Close" : "Ask MediNet"}</span>
+        </button>
+      </div>
+
       <AnimatePresence>
         {open && (
           <motion.div initial={{ opacity: 0, y: 16, scale: 0.98 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, y: 16, scale: 0.98 }} transition={{ duration: 0.18 }}
-            style={{ transformOrigin: "bottom right" }}
-            className="fixed bottom-20 right-3 z-40 flex h-[min(600px,calc(100dvh-110px))] w-[min(94vw,400px)] flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-[0_24px_60px_-20px_rgba(14,26,43,.45)] sm:right-5"
+            style={{ transformOrigin: "bottom right", position: "fixed", bottom: "calc(max(1.25rem, env(safe-area-inset-bottom)) + 3.75rem)" }}
+            className="right-3 z-[70] flex h-[min(600px,calc(100dvh-110px))] w-[min(94vw,400px)] flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-[0_24px_60px_-20px_rgba(14,26,43,.45)] sm:right-5"
             role="dialog" aria-label="MediNet assistant">
             <div className="relative flex items-center gap-3 overflow-hidden bg-[#07111d] px-4 py-3.5 text-white"><div className="pointer-events-none absolute -left-10 -top-16 h-40 w-40 rounded-full bg-electric/40 blur-3xl" />
               <span className="relative grid h-9 w-9 place-items-center rounded-lg bg-electric text-white">
@@ -113,6 +127,7 @@ export function ChatWidget() {
               </span>
               <div className="relative flex-1"><p className="text-sm font-semibold">MediNet assistant</p><p className="text-xs text-white/50">Stock, prices and pharmacies · not medical advice</p></div>
               <button onClick={() => setMsgs([GREETING])} className="relative rounded-lg p-1.5 text-white/50 hover:bg-white/10 hover:text-white" aria-label="Start a new conversation" title="New conversation"><RotateCcw className="h-4 w-4" /></button>
+              <button onClick={() => setOpen(false)} className="relative rounded-lg p-1.5 text-white/50 hover:bg-white/10 hover:text-white" aria-label="Close assistant" title="Close"><X className="h-4 w-4" /></button>
             </div>
 
             <div className="flex-1 space-y-4 overflow-y-auto bg-slate-50/60 p-4" aria-live="polite">
@@ -147,6 +162,7 @@ export function ChatWidget() {
           </motion.div>
         )}
       </AnimatePresence>
-    </>
+    </>,
+    document.body
   );
 }
