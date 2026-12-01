@@ -3,13 +3,33 @@ import "./globals.css";
 import "leaflet/dist/leaflet.css";
 import { Providers } from "./providers";
 import { ChatWidget } from "@/features/chat/ChatWidget";
+import PWAProvider from "@/components/pwa/PWAProvider";
 
 export const metadata: Metadata = {
   title: { default: "MediNet — Medicine Availability Network", template: "%s · MediNet" },
   description: "Find medicines in stock at verified pharmacies near you, compare prices and reserve for pickup.",
-  icons: { icon: "/assets/brand/logo-mark.svg" },
+  applicationName: "MediNet",
+  appleWebApp: {
+    capable: true,
+    title: "MediNet",
+    statusBarStyle: "black-translucent",
+  },
+  icons: {
+    icon: [
+      { url: "/assets/brand/logo-mark.svg", type: "image/svg+xml" },
+      { url: "/icons/icon-192.png", sizes: "192x192", type: "image/png" },
+    ],
+    apple: "/icons/apple-touch-icon.png",
+  },
+  formatDetection: { telephone: false },
 };
-export const viewport: Viewport = { themeColor: "#0A1A3F", width: "device-width", initialScale: 1 };
+
+export const viewport: Viewport = {
+  themeColor: "#061A17",
+  width: "device-width",
+  initialScale: 1,
+  viewportFit: "cover",
+};
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
@@ -20,6 +40,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           {children}
           <ChatWidget />
         </Providers>
+        <PWAProvider />
       </body>
     </html>
   );
