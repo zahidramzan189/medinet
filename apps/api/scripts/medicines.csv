@@ -1,0 +1,43 @@
+﻿brand_name,generic_name,strength,dosage_form,manufacturer,category,requires_prescription,pack_size,description
+Panadol,Paracetamol,500mg,tablet,Haleon Pakistan,Pain & Fever,no,,Pain and fever relief
+Panadol Extra,Paracetamol + Caffeine,500mg/65mg,tablet,Haleon Pakistan,Pain & Fever,no,,Pain relief with caffeine
+Calpol,Paracetamol,120mg/5ml,suspension,Haleon Pakistan,Pain & Fever,no,,Children's paracetamol suspension
+Brufen,Ibuprofen,400mg,tablet,Abbott Laboratories (Pakistan),Pain & Fever,no,,Anti-inflammatory pain relief
+Brufen,Ibuprofen,100mg/5ml,suspension,Abbott Laboratories (Pakistan),Pain & Fever,no,,Children's ibuprofen suspension
+Disprin,Aspirin,300mg,tablet,Reckitt,Pain & Fever,no,,Dispersible aspirin
+Ponstan,Mefenamic Acid,250mg,capsule,Pfizer Pakistan,Pain & Fever,yes,,
+Ponstan Forte,Mefenamic Acid,500mg,tablet,Pfizer Pakistan,Pain & Fever,yes,,
+Caflam,Diclofenac Potassium,50mg,tablet,Novartis Pharma (Pakistan),Pain & Fever,yes,,
+Augmentin,Amoxicillin + Clavulanic Acid,500mg/125mg,tablet,GSK Pakistan,Antibiotics,yes,,Augmentin 625mg
+Augmentin,Amoxicillin + Clavulanic Acid,875mg/125mg,tablet,GSK Pakistan,Antibiotics,yes,,Augmentin 1g
+Augmentin,Amoxicillin + Clavulanic Acid,125mg/31.25mg per 5ml,suspension,GSK Pakistan,Antibiotics,yes,,Augmentin 156.25mg/5ml
+Amoxil,Amoxicillin,500mg,capsule,GSK Pakistan,Antibiotics,yes,,
+Amoxil,Amoxicillin,250mg/5ml,suspension,GSK Pakistan,Antibiotics,yes,,
+Velosef,Cephradine,500mg,capsule,GSK Pakistan,Antibiotics,yes,,
+Klaricid,Clarithromycin,500mg,tablet,Abbott Laboratories (Pakistan),Antibiotics,yes,,
+Ciproxin,Ciprofloxacin,500mg,tablet,Bayer Pakistan,Antibiotics,yes,,
+Novidat,Ciprofloxacin,500mg,tablet,Sami Pharmaceuticals,Antibiotics,yes,,
+Leflox,Levofloxacin,500mg,tablet,Getz Pharma,Antibiotics,yes,,
+Cefspan,Cefixime,400mg,capsule,Barrett Hodgson Pakistan,Antibiotics,yes,,
+Flagyl,Metronidazole,400mg,tablet,Sanofi Pakistan,Antibiotics,yes,,
+Risek,Omeprazole,20mg,capsule,Getz Pharma,Stomach & Digestion,no,,
+Risek,Omeprazole,40mg,capsule,Getz Pharma,Stomach & Digestion,yes,,
+Nexum,Esomeprazole,40mg,tablet,Getz Pharma,Stomach & Digestion,yes,,
+Gaviscon,Sodium Alginate + Sodium Bicarbonate + Calcium Carbonate,500mg/267mg/160mg per 10ml,suspension,Reckitt,Stomach & Digestion,no,,Heartburn and indigestion relief
+Gravinate,Dimenhydrinate,50mg,tablet,Searle Pakistan,Stomach & Digestion,no,,Nausea and motion sickness
+Peditral,Oral Rehydration Salts,Standard,sachet,Searle Pakistan,Stomach & Digestion,no,,ORS for dehydration
+Ventolin,Salbutamol,100mcg/dose,inhaler,GSK Pakistan,Allergy & Respiratory,yes,,
+Ventolin,Salbutamol,2mg/5ml,syrup,GSK Pakistan,Allergy & Respiratory,yes,,
+Telfast,Fexofenadine,120mg,tablet,Sanofi Pakistan,Allergy & Respiratory,no,,
+Montiget,Montelukast,10mg,tablet,Getz Pharma,Allergy & Respiratory,yes,,
+Getformin,Metformin,500mg,tablet,Getz Pharma,Diabetes,yes,,
+Amaryl,Glimepiride,2mg,tablet,Sanofi Pakistan,Diabetes,yes,,
+Januvia,Sitagliptin,50mg,tablet,MSD Pakistan,Diabetes,yes,,
+Mixtard 30,Human Insulin (Biphasic Isophane),100 IU/ml,injection,Novo Nordisk,Diabetes,yes,,30% soluble / 70% isophane insulin
+Norvasc,Amlodipine,5mg,tablet,Pfizer Pakistan,Heart & Blood Pressure,yes,,
+Lipiget,Atorvastatin,10mg,tablet,Getz Pharma,Heart & Blood Pressure,yes,,
+Loprin,Aspirin,75mg,tablet,Highnoon Laboratories,Heart & Blood Pressure,no,,Low-dose aspirin
+Ascard,Aspirin,75mg,tablet,Atco Laboratories,Heart & Blood Pressure,no,,Low-dose aspirin
+Surbex-Z,Multivitamin + Zinc,Standard,tablet,Abbott Laboratories (Pakistan),Vitamins & Supplements,no,,
+Cac-1000 Plus,Calcium + Vitamin C,1000mg,tablet,Haleon Pakistan,Vitamins & Supplements,no,,Effervescent tablet
+Betnovate,Betamethasone Valerate,0.1%,cream,GSK Pakistan,Skin Care,yes,,
