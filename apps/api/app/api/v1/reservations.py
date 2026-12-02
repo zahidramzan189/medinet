@@ -1,9 +1,8 @@
 from fastapi import APIRouter, Depends, File, HTTPException, Query, UploadFile
-from fastapi.responses import FileResponse
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from app.api.utils import paginate, reservation_out, save_upload
+from app.api.utils import paginate, reservation_out, save_upload,file_response
 from app.core.database import get_db
 from app.core.deps import get_current_user, get_staff_pharmacy, require_roles
 from app.models import Reservation, User
@@ -83,7 +82,7 @@ async def upload_prescription(reservation_id: int, file: UploadFile = File(...),
     r, _ = _load_for(db, user, reservation_id)
     if r.status in RS.TERMINAL:
         raise HTTPException(409, "Reservation is closed")
-    meta = await save_upload(file, f"prescriptions/{r.customer_id}")
+    meta = await save_upload(file, f"...something...", db=db)
     r.prescription_file = meta["path"]
     r.prescription_verified_at = None
     r.prescription_verified_by_id = None
@@ -97,4 +96,4 @@ def get_prescription(reservation_id: int, user: User = Depends(get_current_user)
     r, _ = _load_for(db, user, reservation_id)
     if not r.prescription_file:
         raise HTTPException(404, "No prescription uploaded")
-    return FileResponse(r.prescription_file)
+    return file_response(db, r.prescription_file)

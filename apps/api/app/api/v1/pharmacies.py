@@ -10,11 +10,11 @@ from fastapi import (
     Request,
     UploadFile,
 )
-from fastapi.responses import FileResponse
+
 from sqlalchemy import func, or_, select
 from sqlalchemy.orm import Session
 
-from app.api.utils import client_ip, inventory_out, save_upload
+from app.api.utils import client_ip, file_response, inventory_out, save_upload
 from app.core.config import settings
 from app.core.database import get_db
 from app.core.deps import get_current_user, get_staff_pharmacy, require_roles
@@ -166,7 +166,7 @@ def my_documents(user: User = Pharmacist, db: Session = Depends(get_db)):
 async def upload_document(request: Request, doc_type: str = Form(..., pattern="^(drug_sale_license|pharmacist_registration|cnic|ntn|other)$"),
                           file: UploadFile = File(...), user: User = Pharmacist, db: Session = Depends(get_db)):
     p = get_staff_pharmacy(db, user)
-    meta = await save_upload(file, f"pharmacy_{p.id}")
+    meta = await save_upload(file, f"pharmacy_{p.id}", db=db)
     doc = PharmacyDocument(pharmacy_id=p.id, doc_type=doc_type, file_path=meta["path"], original_name=meta["original"],
                            mime_type=meta["mime"], size_bytes=meta["size"], sha256=meta["sha256"])
     db.add(doc)
@@ -184,7 +184,7 @@ def download_document(doc_id: int, user: User = Depends(get_current_user), db: S
         raise HTTPException(404, "Not found")
     if user.role_name != RoleName.ADMIN:
         get_staff_pharmacy(db, user, doc.pharmacy_id)
-    return FileResponse(doc.file_path, media_type=doc.mime_type, filename=doc.original_name)
+    return file_response(db, doc.file_path, doc.mime_type, doc.original_name)
 
 
 @router.get("/me/dashboard")
