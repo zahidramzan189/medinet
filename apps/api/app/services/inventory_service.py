@@ -23,7 +23,7 @@ def _now():
 
 
 def lock_inventory(db: Session, inventory_id: int) -> PharmacyInventory:
-    inv = db.scalar(select(PharmacyInventory).where(PharmacyInventory.id == inventory_id).with_for_update())
+    inv = db.scalar(select(PharmacyInventory).where(PharmacyInventory.id == inventory_id).with_for_update(of=PharmacyInventory))
     if inv is None:
         raise HTTPException(status.HTTP_404_NOT_FOUND, "Inventory item not found")
     return inv
@@ -68,6 +68,8 @@ def create_inventory(db: Session, pharmacy: Pharmacy, data: InventoryCreate, use
 
 
 def add_batch(db: Session, inv: PharmacyInventory, data: BatchIn, user_id: int, reason: str = StockReason.PURCHASE, commit: bool = True) -> MedicineBatch:
+    if data.manufacture_date and data.manufacture_date >= data.expiry_date:
+        raise HTTPException(status.HTTP_400_BAD_REQUEST, "Manufacture date must be before the expiry date")
     inv = lock_inventory(db, inv.id)
     prev = inv.quantity_on_hand
     batch = MedicineBatch(inventory_id=inv.id, batch_number=data.batch_number.strip().upper(), manufacture_date=data.manufacture_date,
