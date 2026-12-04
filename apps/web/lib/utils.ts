@@ -16,4 +16,16 @@ export function timeAgo(s: string) {
 }
 export const medicineImage = (form?: string | null) => `/assets/medicines/${form || "other"}.svg`;
 /** Opens Google Maps (app on phones) with directions from the current location to this point. */
+
+/** Category icon chosen by keywords in the category's name/slug, so any category name gets a matching picture. */
+const CATEGORY_ICONS: [RegExp, string][] = [
+  [/allerg/, "allergy"], [/respir|asthma|cough|lung/, "respiratory"], [/antibio|infect/, "antibiotics"],
+  [/heart|cardio|blood.?pressure/, "cardio"], [/child|baby|pediatric|paediatric/, "children"], [/skin|derma/, "dermatology"],
+  [/diabet|sugar|insulin/, "diabetes"], [/stomach|digest|gastro/, "gastro"], [/pain|fever/, "pain-fever"], [/vitamin|supplement/, "vitamins"],
+];
+export const categoryIcon = (c: { name: string; slug?: string | null; icon?: string | null }) => {
+  const key = `${c.slug || ""} ${c.name}`.toLowerCase();
+  const hit = CATEGORY_ICONS.find(([re]) => re.test(key));
+  return hit ? `/assets/categories/${hit[1]}.svg` : c.icon || "/assets/categories/antibiotics.svg";
+};
 export const directionsUrl = (lat: number, lng: number) => `https://www.google.com/maps/dir/?api=1&destination=${lat},${lng}&travelmode=driving`;

@@ -14,6 +14,7 @@ import { NetworkGlobe } from "@/components/fx/NetworkGlobe";
 import { Cross3D } from "@/components/three/Cross3D";
 import { ChatDemo, MapDemo, ReservationDemo, SearchDemo, StockDemo } from "@/features/landing/Demos";
 import { api } from "@/lib/api";
+import { categoryIcon } from "@/lib/utils";
 import type { Category, Pharmacy } from "@/types/api";
 
 type Stats = { verified_pharmacies: number; cities: number; medicines: number; reservations_fulfilled: number; includes_sample_data: boolean };
@@ -216,7 +217,7 @@ export default function Landing() {
             {(cats.data || []).map((c) => (
               <Spotlight key={c.id} className="rounded-2xl">
                 <Link href={`/search?q=${encodeURIComponent(c.name)}&category_id=${c.id}`} className="group flex h-full items-center gap-3 rounded-2xl border border-slate-200 bg-white p-4 transition hover:-translate-y-0.5 hover:shadow-lift">
-                  <span className="grid h-11 w-11 place-items-center rounded-xl bg-electric-100/60 transition group-hover:scale-110"><Image src={c.icon || `/assets/categories/${c.slug}.svg`} alt="" width={28} height={28} /></span>
+                                    <span className="grid h-11 w-11 place-items-center rounded-xl bg-electric-100/60 transition group-hover:scale-110"><Image src={categoryIcon(c)} alt="" width={28} height={28} /></span>
                   <span className="text-sm font-semibold">{c.name}</span>
                 </Link>
               </Spotlight>
