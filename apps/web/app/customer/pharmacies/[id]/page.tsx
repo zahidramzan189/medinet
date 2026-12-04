@@ -59,7 +59,7 @@ export default function PharmacyDetails({ params }: { params: Promise<{ id: stri
           ]} />
         </Card>
         <div className="space-y-6">
-          <Card title="Location"><PharmacyMap pharmacies={[ph]} height={240} /></Card>
+          <Card title="Location"><PharmacyMap pharmacies={[ph]} height={360} /></Card>
           <Card title="Reviews">
             {reviews.data?.length ? <ul className="space-y-4">{reviews.data.map((r) => (
               <li key={r.id}><div className="flex gap-0.5">{Array.from({ length: r.rating }).map((_, i) => <Star key={i} className="h-3.5 w-3.5 fill-amber-400 text-amber-400" />)}</div>

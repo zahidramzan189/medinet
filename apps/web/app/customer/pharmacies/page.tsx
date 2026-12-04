@@ -1,12 +1,12 @@
 "use client";
 import Link from "next/link";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { BadgeCheck, Navigation, Star, Truck } from "lucide-react";
+import { BadgeCheck, MapPin, Navigation, Route, Star, Truck } from "lucide-react";
 import { PageHeader } from "@/components/ui/data";
 import { EmptyState, SampleBadge, Skeleton } from "@/components/ui/feedback";
 import { Checkbox, Input } from "@/components/ui/form";
-import { PharmacyMap } from "@/components/map/PharmacyMap";
+import { PharmacyMap, type MapFocus } from "@/components/map/PharmacyMap";
 import { LocationPicker } from "@/features/search/LocationPicker";
 import { useUserLocation } from "@/hooks/useUserLocation";
 import { api } from "@/lib/api";
@@ -19,6 +19,12 @@ export default function NearbyPharmacies() {
   const [delivery, setDelivery] = useState(false);
   const [open24, setOpen24] = useState(false);
   const [radius, setRadius] = useState(10);
+  const [focus, setFocus] = useState<MapFocus | null>(null);
+  const mapBox = useRef<HTMLDivElement>(null);
+  const onMap = (id: number, route = false) => {
+    setFocus({ id, route, n: Date.now() });
+    mapBox.current?.scrollIntoView({ behavior: "smooth", block: "center" });
+  };
   const list = useQuery({
     queryKey: ["pharmacies", geo.loc?.lat, geo.loc?.lng, q, delivery, open24, radius], enabled: geo.ready,
     queryFn: () => api<Pharmacy[]>("/pharmacies", { query: { lat: geo.loc?.lat, lng: geo.loc?.lng, radius_km: radius, q, delivery: delivery || undefined, open_24h: open24 || undefined, limit: 100 } }),
@@ -34,7 +40,7 @@ export default function NearbyPharmacies() {
         <Checkbox label="Open 24 hours" checked={open24} onChange={(e) => setOpen24(e.target.checked)} />
       </div>
       <div className="grid gap-6 lg:grid-cols-[1.4fr_1fr]">
-        <div className="card overflow-hidden p-2">{list.data ? <PharmacyMap pharmacies={list.data} user={geo.loc} height={560} /> : <Skeleton className="h-[560px]" />}</div>
+        <div ref={mapBox} className="card overflow-hidden p-2">{list.data ? <PharmacyMap pharmacies={list.data} user={geo.loc} height={560} focus={focus} /> : <Skeleton className="h-[560px]" />}</div>
         <ul className="max-h-[580px] space-y-3 overflow-y-auto pr-1">
           {list.isLoading && [1, 2, 3].map((i) => <Skeleton key={i} className="h-28" />)}
           {list.data?.length === 0 && <li className="card"><EmptyState title="No pharmacies in this area" body="Try a larger radius or another city." /></li>}
@@ -50,7 +56,11 @@ export default function NearbyPharmacies() {
                 {p.rating && <span className="inline-flex items-center gap-1"><Star className="h-3.5 w-3.5 fill-amber-400 text-amber-400" />{p.rating}</span>}
                 {p.offers_delivery && <span className="inline-flex items-center gap-1"><Truck className="h-3.5 w-3.5" />Delivery</span>}
                 {p.is_sample_data && <SampleBadge />}
-                <a href={directionsUrl(p.latitude, p.longitude)} target="_blank" rel="noopener noreferrer" className="ml-auto inline-flex items-center gap-1 font-semibold text-electric"><Navigation className="h-3.5 w-3.5" />Directions</a>
+              </div>
+              <div className="mt-3 flex flex-wrap gap-2 border-t border-navy-900/5 pt-3 text-xs font-semibold">
+                <button type="button" onClick={() => onMap(p.id)} className="inline-flex items-center gap-1 rounded-lg border border-navy-900/10 px-2.5 py-1.5 hover:border-electric hover:text-electric"><MapPin className="h-3.5 w-3.5" />Show on map</button>
+                <button type="button" onClick={() => onMap(p.id, true)} className="inline-flex items-center gap-1 rounded-lg bg-electric px-2.5 py-1.5 text-white hover:bg-electric-600"><Route className="h-3.5 w-3.5" />Route</button>
+                <a href={directionsUrl(p.latitude, p.longitude)} target="_blank" rel="noopener noreferrer" className="ml-auto inline-flex items-center gap-1 px-1 py-1.5 text-electric"><Navigation className="h-3.5 w-3.5" />Google Maps</a>
               </div>
             </li>
           ))}

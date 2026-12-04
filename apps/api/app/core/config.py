@@ -42,6 +42,7 @@ class Settings(BaseSettings):
     RESERVATION_HOLD_HOURS: int = 24
     LOW_STOCK_DEFAULT_THRESHOLD: int = 10
     EXPIRY_ALERT_DAYS: int = 60
+    INLINE_JOBS: bool = True  # run reservation expiry / expired batches / alerts inside the API (no Celery on Render free)
 
     UPLOAD_DIR: str = "/data/uploads"
     MAX_UPLOAD_MB: int = 10

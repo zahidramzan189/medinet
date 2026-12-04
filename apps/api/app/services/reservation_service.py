@@ -60,7 +60,7 @@ def _event(db, r: Reservation, from_s, to_s, actor_id, note=None):
 
 def _lock_items(db: Session, r: Reservation) -> dict[int, PharmacyInventory]:
     ids = sorted({i.inventory_id for i in r.items})
-    rows = db.scalars(select(PharmacyInventory).where(PharmacyInventory.id.in_(ids)).order_by(PharmacyInventory.id).with_for_update(of=PharmacyInventory)).all()
+    rows = db.scalars(select(PharmacyInventory).where(PharmacyInventory.id.in_(ids)).order_by(PharmacyInventory.id).with_for_update(of=PharmacyInventory).execution_options(populate_existing=True)).all()
     return {inv.id: inv for inv in rows}
 
 
@@ -79,7 +79,7 @@ def create(db: Session, customer: User, data: ReservationCreate) -> Reservation:
     merged: dict[int, int] = {}
     for it in data.items:
         merged[it.inventory_id] = merged.get(it.inventory_id, 0) + it.quantity
-    invs = db.scalars(select(PharmacyInventory).where(PharmacyInventory.id.in_(sorted(merged))).order_by(PharmacyInventory.id).with_for_update(of=PharmacyInventory)).all()
+    invs = db.scalars(select(PharmacyInventory).where(PharmacyInventory.id.in_(sorted(merged))).order_by(PharmacyInventory.id).with_for_update(of=PharmacyInventory).execution_options(populate_existing=True)).all()
     if len(invs) != len(merged):
         raise HTTPException(status.HTTP_404_NOT_FOUND, "One or more items not found")
 
@@ -109,7 +109,7 @@ def create(db: Session, customer: User, data: ReservationCreate) -> Reservation:
 
 
 def transition(db: Session, reservation_id: int, action: str, actor: User, note: str | None = None, *, as_pharmacy: bool) -> Reservation:
-    r = db.scalar(select(Reservation).where(Reservation.id == reservation_id).with_for_update(of=Reservation))
+    r = db.scalar(select(Reservation).where(Reservation.id == reservation_id).with_for_update(of=Reservation).execution_options(populate_existing=True))
     if r is None:
         raise HTTPException(status.HTTP_404_NOT_FOUND, "Reservation not found")
 
@@ -184,7 +184,7 @@ def expire_due(db: Session) -> int:
     due = db.scalars(select(Reservation.id).where(Reservation.status.in_([RS.PENDING, RS.CONFIRMED, RS.READY]), Reservation.expires_at < _now())).all()
     n = 0
     for rid in due:
-        r = db.scalar(select(Reservation).where(Reservation.id == rid).with_for_update(of=Reservation, skip_locked=True))
+        r = db.scalar(select(Reservation).where(Reservation.id == rid).with_for_update(of=Reservation, skip_locked=True).execution_options(populate_existing=True))
         if r is None or r.status in RS.TERMINAL:
             continue
         prev = r.status

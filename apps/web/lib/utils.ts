@@ -15,4 +15,5 @@ export function timeAgo(s: string) {
   return `${Math.floor(sec / 86400)}d ago`;
 }
 export const medicineImage = (form?: string | null) => `/assets/medicines/${form || "other"}.svg`;
-export const directionsUrl = (lat: number, lng: number) => `https://www.openstreetmap.org/directions?route=%3B${lat}%2C${lng}`;
+/** Opens Google Maps (app on phones) with directions from the current location to this point. */
+export const directionsUrl = (lat: number, lng: number) => `https://www.google.com/maps/dir/?api=1&destination=${lat},${lng}&travelmode=driving`;
