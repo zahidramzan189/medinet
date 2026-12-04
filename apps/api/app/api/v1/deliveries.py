@@ -90,7 +90,7 @@ def get_one(delivery_id: int, user: User = Depends(get_current_user), db: Sessio
 
 @router.post("/{delivery_id}/status", response_model=DeliveryOut)
 def update_status(delivery_id: int, data: DeliveryStatusUpdate, user: User = Courier, db: Session = Depends(get_db)):
-    d = db.scalar(select(DeliveryAssignment).where(DeliveryAssignment.id == delivery_id).with_for_update())
+    d = db.scalar(select(DeliveryAssignment).where(DeliveryAssignment.id == delivery_id).with_for_update().execution_options(populate_existing=True).execution_options(populate_existing=True))
     if d is None or d.courier_id != user.id:
         raise HTTPException(404, "Delivery not found")
     if data.status not in FLOW.get(d.status, set()):

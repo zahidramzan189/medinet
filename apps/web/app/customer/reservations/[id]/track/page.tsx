@@ -36,7 +36,7 @@ export default function Track({ params }: { params: Promise<{ id: string }> }) {
       <Card className="mb-6"><ReservationProgress r={r} /></Card>
       <div className="grid gap-6 lg:grid-cols-2">
         <Card title="Timeline"><Timeline r={r} /></Card>
-        <Card title={r.pharmacy.name}><PharmacyMap pharmacies={[r.pharmacy]} height={300} /></Card>
+        <Card title={r.pharmacy.name}><PharmacyMap pharmacies={[r.pharmacy]} height={380} /></Card>
       </div>
     </>
   );

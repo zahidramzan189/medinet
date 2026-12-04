@@ -1,7 +1,9 @@
 "use client";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import L from "leaflet";
-import { Circle, MapContainer, Marker, TileLayer, useMap, useMapEvents } from "react-leaflet";
+import { Circle, MapContainer, Marker, useMap, useMapEvents } from "react-leaflet";
+import { BaseTiles } from "./BaseTiles";
+import { MAX_ZOOM, type BaseMapId } from "./mapConfig";
 
 const pinIcon = L.divIcon({
   className: "",
@@ -21,14 +23,22 @@ function Clicks({ onPick }: { onPick: (lat: number, lng: number) => void }) {
 
 export interface PickerMapProps { lat: number; lng: number; accuracy?: number | null; height?: number; zoom?: number; onPick: (lat: number, lng: number) => void }
 
-export default function LeafletPickerMap({ lat, lng, accuracy, height = 300, zoom = 16, onPick }: PickerMapProps) {
+export default function LeafletPickerMap({ lat, lng, accuracy, height = 300, zoom = 17, onPick }: PickerMapProps) {
+  const [base, setBase] = useState<BaseMapId>("streets");
   return (
-    <MapContainer center={[lat, lng]} zoom={zoom} style={{ height, width: "100%" }} scrollWheelZoom>
-      <TileLayer attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>' url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png" />
-      <Recenter lat={lat} lng={lng} zoom={zoom} />
-      <Clicks onPick={onPick} />
-      {accuracy != null && accuracy > 0 && accuracy < 3000 && <Circle center={[lat, lng]} radius={accuracy} pathOptions={{ color: "#0B5FFF", weight: 1, fillOpacity: 0.08 }} />}
-      <Marker position={[lat, lng]} icon={pinIcon} draggable eventHandlers={{ dragend: (e) => { const p = (e.target as L.Marker).getLatLng(); onPick(p.lat, p.lng); } }} />
-    </MapContainer>
+    <div className="relative isolate" style={{ height }}>
+      <MapContainer center={[lat, lng]} zoom={zoom} maxZoom={MAX_ZOOM} style={{ height: "100%", width: "100%" }} scrollWheelZoom>
+        <BaseTiles base={base} onFallback={setBase} />
+        <Recenter lat={lat} lng={lng} zoom={zoom} />
+        <Clicks onPick={onPick} />
+        {accuracy != null && accuracy > 0 && accuracy < 3000 && <Circle center={[lat, lng]} radius={accuracy} pathOptions={{ color: "#0B5FFF", weight: 1, fillOpacity: 0.08 }} />}
+        <Marker position={[lat, lng]} icon={pinIcon} draggable eventHandlers={{ dragend: (e) => { const p = (e.target as L.Marker).getLatLng(); onPick(p.lat, p.lng); } }} />
+      </MapContainer>
+      <div className="absolute right-3 top-3 z-[1001] flex overflow-hidden rounded-xl border border-navy-900/10 bg-white text-xs font-semibold shadow-lift">
+        {(["streets", "satellite"] as const).map((b) => (
+          <button key={b} type="button" onClick={() => setBase(b)} className={`px-3 py-2 ${base === b ? "bg-electric text-white" : "text-navy-900 hover:bg-ice"}`}>{b === "streets" ? "Map" : "Satellite"}</button>
+        ))}
+      </div>
+    </div>
   );
 }

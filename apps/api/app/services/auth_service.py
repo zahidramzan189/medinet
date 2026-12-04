@@ -170,7 +170,7 @@ def create_session(db: Session, user: User, remember: bool, user_agent: str | No
 
 
 def rotate_refresh(db: Session, raw: str, user_agent: str | None, ip: str | None) -> tuple[User, str, str, int]:
-    tok = db.scalar(select(RefreshToken).where(RefreshToken.token_hash == hash_token(raw)).with_for_update())
+    tok = db.scalar(select(RefreshToken).where(RefreshToken.token_hash == hash_token(raw)).with_for_update().execution_options(populate_existing=True).execution_options(populate_existing=True))
     if tok is None:
         raise HTTPException(status.HTTP_401_UNAUTHORIZED, "Invalid session")
     if tok.revoked_at is not None:
@@ -210,7 +210,7 @@ def revoke_refresh(db: Session, raw: str | None) -> None:
 
 
 def consume_one_time_token(db: Session, raw: str, purpose: str) -> User:
-    t = db.scalar(select(OneTimeToken).where(OneTimeToken.token_hash == hash_token(raw), OneTimeToken.purpose == purpose).with_for_update())
+    t = db.scalar(select(OneTimeToken).where(OneTimeToken.token_hash == hash_token(raw), OneTimeToken.purpose == purpose).with_for_update().execution_options(populate_existing=True).execution_options(populate_existing=True))
     if t is None or t.used_at is not None or t.expires_at < now():
         raise HTTPException(status.HTTP_400_BAD_REQUEST, "This link is invalid or has expired")
     t.used_at = now()

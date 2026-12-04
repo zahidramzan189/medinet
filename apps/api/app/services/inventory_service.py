@@ -23,7 +23,7 @@ def _now():
 
 
 def lock_inventory(db: Session, inventory_id: int) -> PharmacyInventory:
-    inv = db.scalar(select(PharmacyInventory).where(PharmacyInventory.id == inventory_id).with_for_update(of=PharmacyInventory))
+    inv = db.scalar(select(PharmacyInventory).where(PharmacyInventory.id == inventory_id).with_for_update(of=PharmacyInventory).execution_options(populate_existing=True).execution_options(populate_existing=True))
     if inv is None:
         raise HTTPException(status.HTTP_404_NOT_FOUND, "Inventory item not found")
     return inv
@@ -89,7 +89,7 @@ def add_batch(db: Session, inv: PharmacyInventory, data: BatchIn, user_id: int, 
 
 def adjust(db: Session, inventory_id: int, data: StockAdjustment, user_id: int) -> PharmacyInventory:
     inv = lock_inventory(db, inventory_id)
-    batch = db.scalar(select(MedicineBatch).where(MedicineBatch.id == data.batch_id, MedicineBatch.inventory_id == inv.id).with_for_update())
+    batch = db.scalar(select(MedicineBatch).where(MedicineBatch.id == data.batch_id, MedicineBatch.inventory_id == inv.id).with_for_update().execution_options(populate_existing=True).execution_options(populate_existing=True))
     if batch is None:
         raise HTTPException(status.HTTP_404_NOT_FOUND, "Batch not found for this inventory item")
     if data.change > 0 and batch.expiry_date <= date.today():
@@ -108,7 +108,7 @@ def adjust(db: Session, inventory_id: int, data: StockAdjustment, user_id: int) 
 def deduct_fefo(db: Session, inv: PharmacyInventory, qty: int, user_id: int | None, reason: str, reservation_id: int | None = None) -> None:
     """Deduct units first-expiry-first-out from non-expired batches. Caller holds the inventory lock."""
     batches = db.scalars(select(MedicineBatch).where(MedicineBatch.inventory_id == inv.id, MedicineBatch.expiry_date > date.today(),
-                                                     MedicineBatch.quantity > 0).order_by(MedicineBatch.expiry_date, MedicineBatch.id).with_for_update()).all()
+                                                     MedicineBatch.quantity > 0).order_by(MedicineBatch.expiry_date, MedicineBatch.id).with_for_update().execution_options(populate_existing=True).execution_options(populate_existing=True)).all()
     remaining = qty
     for b in batches:
         if remaining == 0:

@@ -73,7 +73,11 @@ async def unhandled(request: Request, exc: Exception):
         headers = {"Access-Control-Allow-Origin": origin, "Access-Control-Allow-Credentials": "true", "Vary": "Origin"}
     return JSONResponse({"detail": "Something went wrong on the server. Please try again."}, status_code=500, headers=headers)
 
-
+@app.on_event("startup")
+def start_background_jobs():
+    if settings.INLINE_JOBS:
+        from app.workers import inline_jobs
+        inline_jobs.start()
 @app.get("/health", tags=["meta"])
 def health():
     try:
