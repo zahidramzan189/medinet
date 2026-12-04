@@ -17,27 +17,28 @@ export interface BaseMap {
 }
 
 const OSM = '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors';
-const CARTO = `${OSM} &copy; <a href="https://carto.com/attributions">CARTO</a>`;
+const ESRI = "Tiles &copy; Esri";
 
 export const BASEMAPS: Record<BaseMapId, BaseMap> = {
-  // Clean, high-contrast style: every road, street name, colony/sector and landmark is labelled.
+  // Standard OpenStreetMap: every road, street name, colony/sector, shop, mosque and hospital. No API key.
   streets: {
-    id: "streets", label: "Streets",
-    url: "https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png",
-    subdomains: "abcd", maxNativeZoom: 20, attribution: CARTO,
-  },
-  // Standard OpenStreetMap: busier, but shows shops, mosques, hospitals and building numbers.
-  detailed: {
-    id: "detailed", label: "Detailed",
+    id: "streets", label: "Map",
     url: "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
     maxNativeZoom: 19, attribution: OSM,
   },
+  // Esri street map: cleaner colours, larger road names. No API key.
+  detailed: {
+    id: "detailed", label: "Streets",
+    url: "https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}",
+    maxNativeZoom: 19, attribution: `${ESRI}, HERE, Garmin, ${OSM}`,
+  },
+  // Esri satellite photos with place names on top. No API key.
   satellite: {
     id: "satellite", label: "Satellite",
     url: "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}",
     maxNativeZoom: 19,
-    attribution: "Imagery &copy; Esri, Maxar, Earthstar Geographics | " + CARTO,
-    labelsUrl: "https://{s}.basemaps.cartocdn.com/rastertiles/voyager_only_labels/{z}/{x}/{y}{r}.png",
+    attribution: `Imagery ${ESRI}, Maxar, Earthstar Geographics`,
+    labelsUrl: "https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}",
   },
 };
 
